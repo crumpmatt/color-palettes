@@ -1,0 +1,3 @@
+# Local runs only (wrangler dev). Shows sign-in codes on the page instead of emailing them.
+SHOW_CODES=1
+AUTH_SECRET=local-dev-secret
