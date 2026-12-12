@@ -52,7 +52,7 @@ export function shopUrl(colors) {
   const family = shopFamily(colors);
   const url = new URL('https://mattcrump.com/collections/all');
   if (family) url.searchParams.set('filter.p.tag', family);
-  url.searchParams.set('utm_source', 'palettes');
+  url.searchParams.set('utm_source', 'palette-social');
   url.searchParams.set('utm_medium', 'referral');
   url.searchParams.set('utm_campaign', 'palette-page');
   url.searchParams.set('utm_content', colors.join('-'));

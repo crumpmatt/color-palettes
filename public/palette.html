@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Palette · Palette Social</title>
+  <meta name="description" content="A color palette on Palette Social.">
+  <meta name="robots" content="noindex" data-robots>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='8' height='32' fill='%23ff9592'/%3E%3Crect x='8' width='8' height='32' fill='%23f9e77b'/%3E%3Crect x='16' width='8' height='32' fill='%2367e2da'/%3E%3Crect x='24' width='8' height='32' fill='%23bcb2ff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Space+Grotesk:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/social.css">
+  <script type="module" src="/palette-page.js"></script>
+</head>
+<body class="page">
+  <header class="bar">
+    <a class="brand" href="/" aria-label="Palette Social home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      Palette Social
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/explore">Explore</a>
+      <a href="/generate">Generate</a>
+      <a href="/gradient">Gradients</a>
+      <a href="/library">Library</a>
+    </nav>
+    <div class="account" data-account></div>
+  </header>
+
+  <main>
+    <div class="palette-hero" data-hero></div>
+    <div class="palette-head">
+      <div>
+        <h1 data-title></h1>
+        <p class="byline" data-byline></p>
+      </div>
+      <div class="palette-actions" data-actions>
+        <a class="button" data-open>Edit in generator</a>
+      </div>
+    </div>
+    <form class="publish" data-publish hidden>
+      <input name="title" maxlength="60" required placeholder="Name this palette" aria-label="Palette title">
+      <button type="submit" class="button button-ink">Publish to Explore</button>
+      <p>Publishing puts it in Explore with your name. Anyone can heart it.</p>
+    </form>
+    <a class="shop" data-shop>Shop prints in these colors →</a>
+    <div class="palette-foot">
+      <span>Click a color to copy its hex.</span>
+      <button type="button" class="link-button" data-report hidden>Report this palette</button>
+    </div>
+  </main>
+</body>
+</html>

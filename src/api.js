@@ -285,6 +285,21 @@ async function route(request, env, url, ctx) {
        FROM palettes p WHERE p.colors = ?2`).bind(user.id, colors).first();
     return respond({ liked: !!row?.liked, saved: !!row?.saved, mine: !!row?.mine, signedIn: true });
   }
+  if (method === 'GET' && path === '/api/me/marks') {
+    // Which of up to 100 palettes (one Explore page) I hearted or bookmarked, in one request.
+    const list = (url.searchParams.get('colors') || '').split(',').filter(Boolean);
+    if (list.length > 100) throw new ApiError(400, 'colors');
+    const colors = list.map(checkColors);
+    if (!user || !colors.length) return json({ liked: [], saved: [] });
+    const marks = { liked: [], saved: [] };
+    for (const [table, key] of [['likes', 'liked'], ['saves', 'saved']]) {
+      const { results } = await env.DB.prepare(
+        `SELECT p.colors FROM ${table} x JOIN palettes p ON p.id = x.palette_id
+         WHERE x.user_id = ? AND p.colors IN (${colors.map(() => '?').join(',')})`).bind(user.id, ...colors).all();
+      marks[key] = results.map(r => r.colors);
+    }
+    return respond(marks);
+  }
   if (method === 'GET' && path === '/api/me/saves') return respond(await myList(env, url, needUser(request, user), 'saves'));
   if (method === 'GET' && path === '/api/me/likes') return respond(await myList(env, url, needUser(request, user), 'likes'));
   if (method === 'PUT' && path === '/api/me/handle') return respond(await setHandle(env, needUser(request, user), await readJson(request)));

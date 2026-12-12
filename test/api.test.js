@@ -231,5 +231,15 @@ test('color families: hue bits and the shop link family', () => {
   assert.equal(shopFamily(['000000', 'ffffff', '111111']), 'black');
   const url = new URL(shopUrl(['2060e0', 'ffffff']));
   assert.equal(url.searchParams.get('filter.p.tag'), 'blue');
-  assert.equal(url.searchParams.get('utm_source'), 'palettes');
+  assert.equal(url.searchParams.get('utm_source'), 'palette-social');
+});
+
+test('marks: which palettes on a page I hearted or bookmarked', async () => {
+  const { call, signIn } = setup();
+  const ann = await signIn('ann@example.com');
+  await call('PUT', `/api/likes/${A}`, { cookie: ann.cookie });
+  await call('PUT', `/api/saves/${B}`, { cookie: ann.cookie });
+  const marks = await call('GET', `/api/me/marks?colors=${A},${B},${C}`, { cookie: ann.cookie });
+  assert.deepEqual(marks.data, { liked: [A], saved: [B] });
+  assert.deepEqual((await call('GET', `/api/me/marks?colors=${A}`)).data, { liked: [], saved: [] });
 });
