@@ -37,6 +37,8 @@
   <label id="drop"><span>Drop a photo here, paste one, or click to choose</span><input id="file" type="file" accept="image/*" hidden></label>
   <div class="controls">
     <label>Colors <input id="count" type="range" min="3" max="8" value="5"> <b id="countOut">5</b></label>
+    <label><input type="radio" name="mode" value="accents" checked> Accents</label>
+    <label><input type="radio" name="mode" value="dominant"> Most coverage</label>
     <label><input id="byShare" type="checkbox"> Size swatches by how much of the photo they cover</label>
   </div>
   <div id="palette"></div>
@@ -64,7 +66,7 @@
 
   function render() {
     if (!pixels) return;
-    const palette = extractPalette(pixels, { count: +$('count').value });
+    const palette = extractPalette(pixels, { count: +$('count').value, mode: document.querySelector('[name=mode]:checked').value });
     const tags = proposeTags(classify(pixels));
     $('palette').innerHTML = palette.map(({ hex, rgb, share }) => {
       const light = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] > 150;
@@ -81,6 +83,7 @@
   document.addEventListener('paste', (e) => use([...e.clipboardData.files][0]));
   $('count').addEventListener('input', () => { $('countOut').textContent = $('count').value; render(); });
   $('byShare').addEventListener('change', render);
+  document.querySelectorAll('[name=mode]').forEach((r) => r.addEventListener('change', render));
   $('palette').addEventListener('click', async (e) => {
     const hex = e.target.closest('.sw')?.dataset.hex;
     if (!hex) return;

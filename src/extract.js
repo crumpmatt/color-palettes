@@ -157,11 +157,17 @@ function rng(seed) {
 const dist2 = (p, i, c) => (p[i] - c[0]) ** 2 + (p[i + 1] - c[1]) ** 2 + (p[i + 2] - c[2]) ** 2;
 
 /**
- * The `count` most representative colors of the photo, ordered by how much of it they cover.
- * Returns [{ hex, rgb, share }]. Colors closer than `minDistance` (OKLab ΔE) are merged so a
- * mostly-blue sky doesn't eat three slots; the freed slots are refilled from the rest.
+ * `count` colors from the photo, ordered by how much of it they cover. Returns [{ hex, rgb, share }].
+ *
+ * mode 'accents' (default): finds many small clusters, keeps the biggest, then keeps adding the
+ *   color most unlike those already chosen (weighted a little by size), so a small black beak or a
+ *   lavender corner makes it in. Best for a palette someone wants to use.
+ * mode 'dominant': the colors that cover the most of the photo. Colors closer than `minDistance`
+ *   (OKLab ΔE) are merged so a mostly-blue sky doesn't eat three slots.
+ *
+ * Either way, every pixel counts toward its nearest chosen color, so shares sum to 1.
  */
-export function extractPalette(pixels, { count = 5, iterations = 12, minDistance = 0.06, seed = 1 } = {}) {
+export function extractPalette(pixels, { count = 5, mode = 'accents', iterations = 12, minDistance = 0.06, minShare = 0.005, seed = 1 } = {}) {
   // Pack opaque pixels as OKLab into one Float32Array.
   const n = pixels.length / 4;
   const lab = new Float32Array(n * 3);
@@ -175,8 +181,8 @@ export function extractPalette(pixels, { count = 5, iterations = 12, minDistance
   if (!m) return [];
   const random = rng(seed);
 
-  // Ask k-means for a few spare clusters, then merge near-duplicates down to `count`.
-  const k = Math.min(m, count + 3);
+  // Dominant: a few spare clusters, merged down to `count`. Accents: plenty, so small details get their own.
+  const k = Math.min(m, mode === 'accents' ? Math.max(16, count * 3) : count + 3);
   // k-means++ seeding: spreads the starting centers across the photo's color range.
   const centers = [];
   const first = Math.floor(random() * m) * 3;
@@ -210,19 +216,39 @@ export function extractPalette(pixels, { count = 5, iterations = 12, minDistance
     if (it > 0 && moved < m * 0.002) break;
   }
 
-  // Biggest clusters first; skip any too close to one already picked.
+  // Biggest clusters first.
   const clusters = centers.map((c, i) => ({ c, size: sizes[i] })).filter((x) => x.size).sort((a, b) => b.size - a.size);
   const gap = (p, x) => Math.sqrt(dist2(p.c, 0, x.c));
   const picked = [];
-  const leftover = [];
-  for (const x of clusters) {
-    const near = picked.find((p) => gap(p, x) < minDistance);
-    if (near) near.size += x.size; // fold its pixels into the bigger neighbour's share
-    else if (picked.length < count) picked.push({ ...x });
-    else leftover.push(x);
+  if (mode === 'accents') {
+    // Farthest-point picking: biggest first, then whatever is most unlike the picks so far.
+    // share ** 0.25 breaks ties toward bigger areas without letting size dominate; specks under
+    // minShare (noise, JPEG fringes) are never picked.
+    const pool = clusters.filter((x) => x.size / m >= minShare);
+    picked.push({ ...pool.shift() });
+    while (picked.length < count && pool.length) {
+      let bi = 0, bs = -1;
+      pool.forEach((x, i) => {
+        const score = Math.min(...picked.map((p) => gap(p, x))) * (x.size / m) ** 0.25;
+        if (score > bs) { bs = score; bi = i; }
+      });
+      picked.push({ ...pool.splice(bi, 1)[0] });
+    }
+    // Pixels count toward the nearest pick. Ranked by share, though each pick keeps its own center.
+    picked.forEach((p) => { p.size = 0; });
+    for (const x of clusters) picked.reduce((a, b) => (gap(b, x) < gap(a, x) ? b : a)).size += x.size;
+    picked.sort((a, b) => b.size - a.size);
+  } else {
+    const leftover = [];
+    for (const x of clusters) {
+      const near = picked.find((p) => gap(p, x) < minDistance);
+      if (near) near.size += x.size; // fold its pixels into the bigger neighbour's share
+      else if (picked.length < count) picked.push({ ...x });
+      else leftover.push(x);
+    }
+    // Clusters that didn't make the cut count toward their nearest picked color, so shares sum to 1.
+    for (const x of leftover) picked.reduce((a, b) => (gap(b, x) < gap(a, x) ? b : a)).size += x.size;
   }
-  // Clusters that didn't make the cut count toward their nearest picked color, so shares sum to 1.
-  for (const x of leftover) picked.reduce((a, b) => (gap(b, x) < gap(a, x) ? b : a)).size += x.size;
   return picked.map(({ c, size }) => {
     const rgb = oklabToRgb(c[0], c[1], c[2]);
     return { hex: toHex(rgb), rgb, share: size / m };
