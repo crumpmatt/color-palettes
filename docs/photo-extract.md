@@ -9,13 +9,13 @@ A dependency-free ES module that turns a photo into a palette, entirely in the b
 ## Try it
 
 ```sh
-npx serve .        # any static server
-open http://localhost:3000/demo/photo.html
+npm run dev        # wrangler, serves public/
+open http://localhost:8787/photo.html
 node --test test/*.test.js   # no install needed
 ```
 
 ## Layout
 
-- `src/extract.js`: the module
-- `demo/photo.html`: drop, paste or pick a photo; slider for 3–8 colors; accents or most-coverage toggle; click a swatch to copy its hex
+- `public/extract.js`: the module
+- `public/photo.html`: drop, paste or pick a photo; slider for 3–8 colors; accents or most-coverage toggle; click a swatch to copy its hex
 - `test/`: unit tests plus a parity fixture generated from classify.py (`test/parity.py`, `test/exhaustive-labels.py`)

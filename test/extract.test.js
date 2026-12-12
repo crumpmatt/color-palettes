@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { classify, proposeTags, extractPalette, familyOf, rgbToOklab, oklabToRgb, toHex } from '../src/extract.js';
+import { classify, proposeTags, extractPalette, familyOf, rgbToOklab, oklabToRgb, toHex } from '../public/extract.js';
 
 const rgba = (rgbList) => Uint8ClampedArray.from(rgbList.flatMap(([r, g, b]) => [r, g, b, 255]));
 const fill = (rgb, n) => Array.from({ length: n }, () => rgb);
