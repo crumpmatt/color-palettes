@@ -1,10 +1,12 @@
-// Cloudflare Workers static assets. Deploy with `npx wrangler deploy`.
+// Cloudflare Workers static assets plus a small router. Deploy with `npx wrangler deploy`.
 {
   "name": "color-palettes",
   "compatibility_date": "2026-12-01",
+  // Only runs when no file in public/ matches: it serves the generator for palette paths.
+  "main": "src/worker.js",
   "assets": {
     "directory": "./public",
-    // Palette paths like /ff9592-feba7e-f9e77b serve index.html; the page reads the colors from the path.
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS"
+    // "/" is the home page (index.html), "/generate" is the generator (generate.html).
   }
 }
