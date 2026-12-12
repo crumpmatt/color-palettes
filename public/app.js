@@ -11,6 +11,7 @@ const template = document.querySelector('[data-swatch-template]');
 const toastEl = document.querySelector('[data-toast]');
 const undoButton = document.querySelector('[data-action="undo"]');
 const redoButton = document.querySelector('[data-action="redo"]');
+const gradientLink = document.querySelector('[data-gradient-link]');
 
 // Locks are per visitor and stay out of the URL; the URL carries only the colors.
 let colors = parsePalette(location.pathname) || parsePalette(location.hash) || DEFAULT;
@@ -54,6 +55,7 @@ function render() {
   undoButton.disabled = !past.length;
   redoButton.disabled = !future.length;
   const path = `/${formatPalette(colors)}`;
+  gradientLink.href = `/gradient?c=${formatPalette(colors)}`;
   if (location.pathname !== path) history.replaceState(null, '', path);
   document.querySelector('meta[name="theme-color"]').content = `#${colors[0]}`;
 }
