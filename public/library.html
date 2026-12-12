@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Your library · Palette Social</title>
+  <meta name="description" content="Palettes you bookmarked and hearted.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='8' height='32' fill='%23ff9592'/%3E%3Crect x='8' width='8' height='32' fill='%23f9e77b'/%3E%3Crect x='16' width='8' height='32' fill='%2367e2da'/%3E%3Crect x='24' width='8' height='32' fill='%23bcb2ff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Space+Grotesk:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/social.css">
+  <script type="module" src="/library.js"></script>
+</head>
+<body class="page">
+  <header class="bar">
+    <a class="brand" href="/" aria-label="Palette Social home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      Palette Social
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/explore">Explore</a>
+      <a href="/generate">Generate</a>
+      <a href="/gradient">Gradients</a>
+      <a href="/library" aria-current="page">Library</a>
+    </nav>
+    <div class="account" data-account></div>
+  </header>
+
+  <main>
+    <h1>Your library</h1>
+    <p class="page-lede" data-lede>Bookmarks are private. Hearts are public.</p>
+    <div class="toolbar">
+      <div class="tabs" role="tablist" aria-label="Library">
+        <button type="button" role="tab" data-tab="saves" aria-selected="true">Bookmarks</button>
+        <button type="button" role="tab" data-tab="likes" aria-selected="false">Hearts</button>
+        <button type="button" role="tab" data-tab="published" aria-selected="false">Published</button>
+      </div>
+    </div>
+    <div class="grid" data-grid aria-live="polite"></div>
+    <div class="more"><button type="button" class="button" data-more hidden>Load more</button></div>
+    <div class="account-box" data-account-box hidden>
+      <span data-who></span>
+      <button type="button" class="link-button" data-handle>Change public name</button>
+      <span class="spacer"></span>
+      <button type="button" class="button" data-signout>Sign out</button>
+      <button type="button" class="link-button danger" data-delete>Delete account</button>
+    </div>
+  </main>
+</body>
+</html>

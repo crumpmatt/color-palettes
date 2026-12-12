@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "db:local": "wrangler d1 migrations apply color-palettes --local",
+    "db:remote": "wrangler d1 migrations apply color-palettes --remote"
   },
   "devDependencies": {
     "wrangler": "^4"
