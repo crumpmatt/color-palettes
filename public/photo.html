@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palette from a photo</title>
+<style>
+  :root { --ink: #231a24; --muted: #6b6070; --paper: #faf8f5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; display: grid; gap: 20px; }
+  h1 { font-size: 26px; margin: 0; }
+  p { margin: 0; color: var(--muted); }
+  #drop { display: grid; place-items: center; min-height: 260px; border: 2px dashed #0002; border-radius: 14px; background: #fff; cursor: pointer; overflow: hidden; position: relative; }
+  #drop.over { border-color: var(--ink); }
+  #drop img { display: block; max-width: 100%; max-height: 420px; }
+  #drop span { color: var(--muted); padding: 20px; text-align: center; }
+  .controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; color: var(--muted); }
+  .seg { display: inline-flex; padding: 3px; border-radius: 99px; background: #0001; flex: none; }
+  .seg label { min-height: 38px !important; padding: 0 14px; border-radius: 99px; cursor: pointer; color: var(--muted); white-space: nowrap; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { background: var(--card, #fff); color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px #0002; }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--ink); }
+  #palette { display: flex; height: 150px; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px #0002; }
+  #palette:empty { display: none; }
+  .sw { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; overflow: hidden; white-space: nowrap; text-align: left; padding: 10px; border: 0; font: 600 14px ui-monospace, monospace; cursor: pointer; min-width: 0; transition: flex .2s; }
+  .sw:hover { flex: 1.4; }
+  .sw small { display: block; font-weight: 400; opacity: .75; }
+  #tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px 4px 6px; border-radius: 99px; background: #fff; box-shadow: 0 1px 2px #0002; font-size: 14px; }
+  .tag i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid #0002; }
+  #toast { position: fixed; bottom: 20px; left: 50%; translate: -50%; background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>Palette from a photo</h1>
+    <p>Drop, paste or pick a photo. It never leaves your browser.</p>
+  </div>
+  <label id="drop"><span>Drop a photo here, paste one, or click to choose</span><input id="file" type="file" accept="image/*" hidden></label>
+  <div class="controls">
+    <label>Colors <input id="count" type="range" min="3" max="8" value="5"> <b id="countOut">5</b></label>
+    <div class="seg" role="radiogroup" aria-label="Pick colors by"><label><input type="radio" name="mode" value="accents" checked>Accents</label><label><input type="radio" name="mode" value="dominant">Most coverage</label></div>
+    <label><input id="byShare" type="checkbox"> Size swatches by how much of the photo they cover</label>
+  </div>
+  <div id="palette"></div>
+  <div id="tags"></div>
+</main>
+<div id="toast"></div>
+<script type="module">
+  import { loadPixels, extractPalette, classify, proposeTags } from './extract.js';
+
+  const SWATCH = { pink: '#ffb6e1', red: '#ff8b84', orange: '#ffb274', yellow: '#f8e57a', green: '#9be3a0', blue: '#8fd3ff', purple: '#b9a7ff', black: '#231a24', white: '#ffffff', rainbow: 'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)' };
+  const $ = (id) => document.getElementById(id);
+  let pixels = null;
+
+  async function use(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const url = URL.createObjectURL(file);
+    const input = $('file');
+    $('drop').innerHTML = `<img src="${url}" alt="Your photo">`;
+    $('drop').append(input);
+    const t = performance.now();
+    pixels = await loadPixels(file);
+    render();
+    console.log(`extracted in ${(performance.now() - t).toFixed(0)} ms`);
+  }
+
+  function render() {
+    if (!pixels) return;
+    const palette = extractPalette(pixels, { count: +$('count').value, mode: document.querySelector('[name=mode]:checked').value });
+    const tags = proposeTags(classify(pixels));
+    $('palette').innerHTML = palette.map(({ hex, rgb, share }) => {
+      const light = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] > 150;
+      const flex = $('byShare').checked ? `flex:${Math.max(share, 0.04)}` : '';
+      return `<button class="sw" style="background:${hex};color:${light ? '#231a24' : '#fff'};${flex}" data-hex="${hex}" title="Copy ${hex}">${hex}<small>${Math.round(share * 100)}%</small></button>`;
+    }).join('');
+    $('tags').innerHTML = tags.map((t) => `<span class="tag"><i style="background:${SWATCH[t]}"></i>${t}</span>`).join('');
+  }
+
+  $('file').addEventListener('change', (e) => use(e.target.files[0]));
+  $('drop').addEventListener('dragover', (e) => { e.preventDefault(); $('drop').classList.add('over'); });
+  $('drop').addEventListener('dragleave', () => $('drop').classList.remove('over'));
+  $('drop').addEventListener('drop', (e) => { e.preventDefault(); $('drop').classList.remove('over'); use(e.dataTransfer.files[0]); });
+  document.addEventListener('paste', (e) => use([...e.clipboardData.files][0]));
+  $('count').addEventListener('input', () => { $('countOut').textContent = $('count').value; render(); });
+  $('byShare').addEventListener('change', render);
+  document.querySelectorAll('[name=mode]').forEach((r) => r.addEventListener('change', render));
+  $('palette').addEventListener('click', async (e) => {
+    const hex = e.target.closest('.sw')?.dataset.hex;
+    if (!hex) return;
+    await navigator.clipboard.writeText(hex).catch(() => {});
+    $('toast').textContent = `Copied ${hex}`;
+    $('toast').classList.add('on');
+    setTimeout(() => $('toast').classList.remove('on'), 1200);
+  });
+</script>
+</body>
+</html>

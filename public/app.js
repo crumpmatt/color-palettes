@@ -2,6 +2,7 @@ import {
   CANDY, MAX_COLORS, MIN_COLORS, addColor, formatPalette, generate, normalizeHex, parsePalette, textOn,
 } from './color.js';
 import { saveCard } from './share.js';
+import { extractFromImage } from './extract.js';
 
 const DEFAULT = [CANDY[0], CANDY[2], CANDY[4], CANDY[6], CANDY[7]];
 
@@ -86,7 +87,55 @@ async function copy(value, message) {
 const shareUrl = () => `${location.origin}/${formatPalette(colors)}`;
 const indexOf = element => [...paletteEl.children].indexOf(element.closest('[data-swatch]'));
 
+// Photo colors fill the unlocked slots, so locks still mean "keep this one". Same count as now.
+async function fromPhoto(file) {
+  if (!file?.type.startsWith('image/')) return toast('That isn\'t an image');
+  const free = locked.filter(value => !value).length;
+  if (!free) return toast('Everything is locked');
+  try {
+    const { palette } = await extractFromImage(file, { count: free });
+    const picks = palette.map(({ hex }) => hex.slice(1));
+    // A photo with fewer distinct colors than slots: repeat the strongest rather than leave gaps.
+    let k = 0;
+    commit(colors.map((hex, i) => (locked[i] ? hex : picks[k++ % picks.length])));
+    toast('Palette from your photo');
+  } catch {
+    toast('Could not read that photo');
+  }
+}
+
+const photoInput = document.querySelector('[data-photo-input]');
+photoInput.addEventListener('change', () => {
+  fromPhoto(photoInput.files[0]);
+  photoInput.value = '';
+});
+
+// Drop or paste a photo anywhere on the page.
+let dragDepth = 0;
+const hasFiles = event => [...(event.dataTransfer?.types || [])].includes('Files');
+document.addEventListener('dragenter', event => {
+  if (!hasFiles(event)) return;
+  dragDepth++;
+  document.body.setAttribute('data-dropping', '');
+});
+document.addEventListener('dragleave', event => {
+  if (hasFiles(event) && --dragDepth <= 0) { dragDepth = 0; document.body.removeAttribute('data-dropping'); }
+});
+document.addEventListener('dragover', event => { if (hasFiles(event)) event.preventDefault(); });
+document.addEventListener('drop', event => {
+  if (!hasFiles(event)) return;
+  event.preventDefault();
+  dragDepth = 0;
+  document.body.removeAttribute('data-dropping');
+  fromPhoto(event.dataTransfer.files[0]);
+});
+document.addEventListener('paste', event => {
+  const file = [...(event.clipboardData?.files || [])].find(f => f.type.startsWith('image/'));
+  if (file) { event.preventDefault(); fromPhoto(file); }
+});
+
 const actions = {
+  photo: () => photoInput.click(),
   generate: () => {
     if (locked.every(Boolean)) return toast('Everything is locked');
     commit(generate(colors, locked));
@@ -157,6 +206,8 @@ document.addEventListener('keydown', event => {
     actions.redo();
   } else if (event.key === 'c') {
     actions['copy-hex']();
+  } else if (event.key === 'p') {
+    actions.photo();
   }
 });
 
