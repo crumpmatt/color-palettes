@@ -6,6 +6,7 @@ A simpler palette generator. Press space for a new palette, lock the colors you 
 
 - `/` is the home page (`public/index.html`, `home.css`, `home.js`): a live palette you can shuffle with space, and three ways in: generate, from a photo, gradients.
 - `/generate` is the generator (`public/generate.html`, `app.js`).
+- `/search?hex=ff9592,95d7fe` finds published palettes by color: up to 3 hex colors, closest first in OKLab, the matching swatch marked (`public/search.html`, `search-page.js`, `search.css`). Until the D1 database is live it searches a built-in sample set and says so.
 - `/ff9592-feba7e-f9e77b` opens the generator with those colors.
 - `/gradient` is the gradient maker (in progress).
 
@@ -40,6 +41,9 @@ Plain HTML, CSS and ES modules in `public/`, with no build step.
 - `public/share.js`: the share card, adapted from the birth-chart card on mattcrump.com (`assets/birth-chart.js`).
 - `public/gradient.js`: gradient and ombre math (mixing, stops, CSS, URL settings). No DOM, tested in Node.
 - `public/gradient.html`, `gradient-app.js`, `gradient.css`: the maker page.
+- `public/palette-search.js`: search by color: OKLab distance, the grid cells used to narrow rows, ranking. No DOM, shared by the page and the Worker, tested in Node.
+- `src/search.js`: `GET /api/search?hex=…&cursor=…` on D1. It reads only `palette_colors` rows in grid cells near the first color, then ranks candidates on every color (ties within 0.01 by hearts). `paletteColorStatements()` indexes a palette; call it wherever a `palettes` row is created.
+- `migrations/0100_palette_colors.sql`: one row per palette color (OKLab plus grid cell). Numbered 0100 so it sorts after the core migrations.
 - `public/styles.css`: tokens from the mattcrump.com theme (`styles/theme.css`): ink, muted, line and the candy fills. The default palette is five of the candy flavors.
 
 ## Run and deploy

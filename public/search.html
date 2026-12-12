@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Search palettes by color · Palette Social</title>
+  <meta name="description" content="Paste a hex color and see the palettes closest to it. Add up to three colors to find palettes that hold them all.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='8' height='32' fill='%23ff9592'/%3E%3Crect x='8' width='8' height='32' fill='%23f9e77b'/%3E%3Crect x='16' width='8' height='32' fill='%2367e2da'/%3E%3Crect x='24' width='8' height='32' fill='%23bcb2ff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,600&family=Space+Grotesk:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/search.css">
+  <script type="module" src="/search-page.js"></script>
+</head>
+<body class="search-page">
+  <header class="bar">
+    <a class="brand" href="/" aria-label="Palette Social home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      Palette Social
+    </a>
+    <nav class="actions" aria-label="Site">
+      <a class="button" href="/generate">Generate</a>
+    </nav>
+  </header>
+
+  <main class="search">
+    <section class="search-head">
+      <h1>Find palettes by color</h1>
+      <p class="lede">Paste a hex and see the palettes closest to it. Add more colors to find palettes that hold them all.</p>
+
+      <form class="query" data-query-form role="search" aria-label="Search palettes by color">
+        <div class="chips" data-chips></div>
+        <button type="button" class="add-color" data-action="add-color">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Add a color
+        </button>
+      </form>
+
+      <div class="try" data-try>
+        <span>Try</span>
+      </div>
+    </section>
+
+    <p class="status" role="status" aria-live="polite" data-status></p>
+    <ol class="results" data-results></ol>
+    <button type="button" class="button more" data-action="more" hidden>Show more</button>
+  </main>
+
+  <template data-chip-template>
+    <div class="chip" data-chip>
+      <label class="chip-swatch" title="Pick a color">
+        <input type="color" data-chip-picker aria-label="Pick a color">
+      </label>
+      <span class="chip-hash" aria-hidden="true">#</span>
+      <input class="chip-hex" data-chip-hex type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="7" aria-label="Hex color" placeholder="ff9592">
+      <button type="button" class="chip-remove" data-action="remove-color" aria-label="Remove color" title="Remove">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+  </template>
+
+  <template data-card-template>
+    <li class="card">
+      <a class="card-link" data-card-link>
+        <span class="card-colors" data-card-colors></span>
+        <span class="card-meta">
+          <span class="card-title" data-card-title></span>
+          <span class="card-match" data-card-match></span>
+          <span class="card-likes" data-card-likes></span>
+        </span>
+      </a>
+    </li>
+  </template>
+</body>
+</html>
