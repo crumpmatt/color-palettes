@@ -7,7 +7,7 @@ export const CANDY = [
 ];
 
 export const MIN_COLORS = 2;
-export const MAX_COLORS = 8;
+export const MAX_COLORS = 10;
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -104,13 +104,13 @@ export const formatPalette = colors => colors.join('-');
 
 // Hue offsets for each harmony, applied around a base hue.
 const SCHEMES = {
-  analogous: [0, 25, -25, 50, -50, 75, -75, 100],
-  complementary: [0, 180, 20, 200, -20, 160, 40, 220],
-  triadic: [0, 120, 240, 20, 140, 260, -20, 100],
-  split: [0, 150, 210, 20, 170, 230, -20, 190],
-  tetradic: [0, 90, 180, 270, 30, 120, 210, 300],
-  monochrome: [0, 0, 0, 0, 0, 0, 0, 0],
-  candy: [0, 45, 90, 135, 180, 225, 270, 315],
+  analogous: [0, 25, -25, 50, -50, 75, -75, 100, -100, 125],
+  complementary: [0, 180, 20, 200, -20, 160, 40, 220, -40, 140],
+  triadic: [0, 120, 240, 20, 140, 260, -20, 100, 220, 40],
+  split: [0, 150, 210, 20, 170, 230, -20, 190, 130, 40],
+  tetradic: [0, 90, 180, 270, 30, 120, 210, 300, 60, 240],
+  monochrome: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  candy: [0, 36, 72, 108, 144, 180, 216, 252, 288, 324],
 };
 
 // Lightness and chroma ranges. Pastel is weighted up to match the candy look.

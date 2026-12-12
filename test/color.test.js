@@ -23,7 +23,8 @@ test('parsePalette reads paths and hashes and rejects junk', () => {
   assert.equal(parsePalette('/'), null);
   assert.equal(parsePalette('/ff9592'), null);
   assert.equal(parsePalette('/ff9592-nothex'), null);
-  assert.equal(parsePalette('/' + Array(9).fill('ffffff').join('-')), null);
+  assert.equal(parsePalette('/' + Array(11).fill('ffffff').join('-')), null);
+  assert.equal(parsePalette('/' + Array(10).fill('ffffff').join('-')).length, 10);
   assert.equal(formatPalette(['ff9592', 'feba7e']), 'ff9592-feba7e');
   assert.equal(normalizeHex('#ABC'), 'aabbcc');
 });
@@ -51,4 +52,10 @@ test('addColor inserts one new color and keeps the others', () => {
 test('text color picks the more readable of ink and white', () => {
   assert.equal(textOn('f9e77b'), '221924');
   assert.equal(textOn('1d1725'), 'ffffff');
+});
+
+test('generate fills a 10-color palette', () => {
+  const next = generate(Array(10).fill('ffffff'), Array(10).fill(false), seeded(5));
+  assert.equal(next.length, 10);
+  next.forEach(hex => assert.match(hex, /^[0-9a-f]{6}$/));
 });

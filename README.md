@@ -7,7 +7,7 @@ A simpler palette generator. Press space for a new palette, lock the colors you 
 - **Space** generates new colors for every unlocked swatch (a **Generate** button stands in on phones).
 - **Lock** keeps a swatch; locked colors also set the base hue, so new colors fit around them.
 - **The palette is the URL**: `/ff9592-feba7e-f9e77b` opens that palette. Links from anywhere work, no account needed.
-- 2 to 8 colors: hover between swatches to add one, or remove one with ×.
+- 2 to 10 colors (5 to start): hover between swatches to add one, or remove one with ×.
 - Click a hex to copy it; the pencil opens a color picker.
 - **Z** undo, **Shift+Z** redo, **C** copy all hex codes.
 - **Save image** makes a 1080×1350 share card (the phone share sheet on touch devices, a PNG download elsewhere).

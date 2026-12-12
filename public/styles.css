@@ -189,7 +189,7 @@ kbd {
 }
 .swatch:last-child .add { display: none; }
 .swatch:hover .add, .add:focus-visible { opacity: 1; transform: translateY(-50%) scale(1); }
-.palette[data-count="8"] .add { display: none; }
+.palette[data-count="10"] .add { display: none; }
 
 .generate { display: none; }
 
