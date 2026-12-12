@@ -110,8 +110,12 @@ async function afterSignIn() {
       if (action === 'like') await api('PUT', `/api/likes/${colors}`);
     }
   };
-  if (navigator.locks) await navigator.locks.request('palettes-import', run);
-  else await run();
+  // Some embedded or sandboxed pages refuse the Locks API; run without it there.
+  let locked = false;
+  if (navigator.locks) {
+    try { await navigator.locks.request('palettes-import', async () => { locked = true; await run(); }); } catch {}
+  }
+  if (!locked) await run();
 }
 
 // ---------- toast ----------
